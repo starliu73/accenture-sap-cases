@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>埃森哲SAP案例 · 小红书</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #f5f5f5;
+  color: #333;
+  line-height: 1.6;
+}
+/* 顶部导航 */
+.xhs-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.xhs-nav .logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ff2442;
+}
+.xhs-nav .search-bar {
+  flex: 1;
+  max-width: 300px;
+  margin: 0 16px;
+  background: #f5f5f5;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #999;
+}
+.xhs-nav .nav-icons {
+  display: flex;
+  gap: 16px;
+  font-size: 20px;
+}
+
+/* 瀑布流容器 */
+.waterfall {
+  column-count: 2;
+  column-gap: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8px;
+}
+
+/* 单个卡片 */
+.card {
+  break-inside: avoid;
+  margin-bottom: 8px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+.card .cover {
+  width: 100%;
+  display: block;
+}
+.card .cover-gradient-1 { height: 220px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-2 { height: 180px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-3 { height: 200px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-4 { height: 160px; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-5 { height: 240px; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-6 { height: 190px; background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-7 { height: 170px; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-8 { height: 210px; background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); display:flex; align-items:center; justify-content:center; }
+.card .cover-gradient-9 { height: 230px; background: linear-gradient(135deg, #5ee7df 0%, #b490ca 100%); display:flex; align-items:center; justify-content:center; }
+
+.card .cover-content {
+  text-align: center;
+  color: #fff;
+  padding: 16px;
+}
+.card .cover-content .big-emoji { font-size: 42px; margin-bottom: 8px; }
+.card .cover-content .cover-title { font-size: 16px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.card .cover-content .cover-sub { font-size: 12px; opacity: 0.9; margin-top: 4px; }
+
+.card .body { padding: 10px 12px; }
+.card .title { font-size: 14px; font-weight: 600; color: #333; line-height: 1.4; margin-bottom: 6px; }
+.card .desc { font-size: 12px; color: #666; line-height: 1.5; margin-bottom: 8px; }
+.card .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.card .tag { font-size: 11px; color: #ff2442; background: #fff0f1; padding: 2px 6px; border-radius: 4px; }
+.card .footer { display: flex; align-items: center; justify-content: space-between; }
+.card .author { display: flex; align-items: center; gap: 6px; }
+.card .avatar { width: 24px; height: 24px; border-radius: 50%; background: #ff2442; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+.card .author-name { font-size: 12px; color: #999; }
+.card .likes { font-size: 12px; color: #999; display: flex; align-items: center; gap: 3px; }
+
+/* 展开后的详情弹窗 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  overflow-y: auto;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  max-width: 500px;
+  width: 100%;
+  margin: 20px 0;
+  overflow: hidden;
+}
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header .author-info { display: flex; align-items: center; gap: 10px; }
+.modal-header .avatar-lg { width: 36px; height: 36px; border-radius: 50%; background: #ff2442; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+.modal-header .author-detail .name { font-size: 14px; font-weight: 600; }
+.modal-header .author-detail .meta { font-size: 12px; color: #999; }
+.modal-header .close-btn { font-size: 24px; color: #999; cursor: pointer; background: none; border: none; }
+.modal-body { padding: 16px 20px; }
+.modal-body h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #333; }
+.modal-body .section { margin-bottom: 16px; }
+.modal-body .section-title { font-size: 15px; font-weight: 600; color: #ff2442; margin-bottom: 6px; }
+.modal-body p { font-size: 14px; color: #555; line-height: 1.7; margin-bottom: 8px; }
+.modal-body .stat-row { display: flex; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+.modal-body .stat-item { background: #f8f8f8; border-radius: 8px; padding: 8px 12px; text-align: center; }
+.modal-body .stat-item .num { font-size: 18px; font-weight: 700; color: #ff2442; }
+.modal-body .stat-item .label { font-size: 11px; color: #999; }
+.modal-body .hashtags { margin-top: 16px; }
+.modal-body .hashtag { font-size: 13px; color: #1336a8; margin-right: 8px; }
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.modal-footer .action { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #666; cursor: pointer; }
+.modal-footer .action .icon { font-size: 20px; }
+
+/* 底部导航 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  box-shadow: 0 -1px 3px rgba(0,0,0,0.05);
+  z-index: 100;
+}
+.bottom-nav .nav-item { text-align: center; font-size: 11px; color: #999; }
+.bottom-nav .nav-item .icon { font-size: 22px; }
+.bottom-nav .nav-item.active { color: #ff2442; }
+
+/* 话题标题 */
+.topic-banner {
+  max-width: 600px;
+  margin: 12px auto 0;
+  padding: 0 12px;
+}
+.topic-banner .topic-card {
+  background: linear-gradient(135deg, #ff2442 0%, #ff6b6b 100%);
+  border-radius: 12px;
+  padding: 16px;
+  color: #fff;
+  text-align: center;
+}
+.topic-banner .topic-card h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.topic-banner .topic-card p { font-size: 13px; opacity: 0.9; }
+
+@media (max-width: 480px) {
+  .waterfall { column-count: 2; }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<div class="xhs-nav">
+  <div class="logo">小红书</div>
+  <div class="search-bar">🔍 埃森哲 SAP 案例</div>
+  <div class="nav-icons">➕ 📨</div>
+</div>
+
+<!-- 话题横幅 -->
+<div class="topic-banner">
+  <div class="topic-card">
+    <h1>🏢 埃森哲 × SAP 全球标杆案例合集</h1>
+    <p>10+ 行业 · 4大洲 · 累计节省数十亿美元 | 持续更新中</p>
+  </div>
+</div>
+
+<!-- 瀑布流 -->
+<div class="waterfall">
+
+  <!-- 卡片1: 埃森哲自身转型 -->
+  <div class="card" onclick="openModal('modal1')">
+    <div class="cover cover-gradient-1">
+      <div class="cover-content">
+        <div class="big-emoji">🚀</div>
+        <div class="cover-title">埃森哲自身SAP财务转型</div>
+        <div class="cover-sub">从5天结账到3天 · AI赋能</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🔥 自己先用！埃森哲SAP S/4HANA财务转型实录</div>
+      <div class="desc">全球50国、1500份租赁合同，6个月移除21%定制代码，结账从5天→3天，AI自动对账翻倍...</div>
+      <div class="tags">
+        <span class="tag">#S/4HANA</span>
+        <span class="tag">#AI财务</span>
+        <span class="tag">#RISE</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 3.2w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片2: EDF -->
+  <div class="card" onclick="openModal('modal2')">
+    <div class="cover cover-gradient-3">
+      <div class="cover-content">
+        <div class="big-emoji">⚡</div>
+        <div class="cover-title">EDF 能源巨头</div>
+        <div class="cover-sub">15亿文档迁移 · 全球最大Central Finance之一</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">⚡ 法国EDF电力：15亿文档迁移SAP Central Finance</div>
+      <div class="desc">全球低碳能源领导者，迁移5个SAP源系统，实现实时财务合并...</div>
+      <div class="tags">
+        <span class="tag">#Central Finance</span>
+        <span class="tag">#能源</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 1.8w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片3: Lion -->
+  <div class="card" onclick="openModal('modal3')">
+    <div class="cover cover-gradient-5">
+      <div class="cover-content">
+        <div class="big-emoji">🍺</div>
+        <div class="cover-title">Lion 饮料数字化</div>
+        <div class="cover-sub">关账5天→2天 · 首个碳中和啤酒商</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🍺 澳新Lion饮料：SAP+AWS打造数字原生企业</div>
+      <div class="desc">400+工作负载迁移，关停113台服务器，客户设置7天→24小时，B2B门户2/3订单自助...</div>
+      <div class="tags">
+        <span class="tag">#S/4HANA</span>
+        <span class="tag">#AWS</span>
+        <span class="tag">#消费品</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 2.5w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片4: Coles -->
+  <div class="card" onclick="openModal('modal4')">
+    <div class="cover cover-gradient-2">
+      <div class="cover-content">
+        <div class="big-emoji">🛒</div>
+        <div class="cover-title">Coles 零售转型</div>
+        <div class="cover-sub">4年省10亿美元 · Smarter Selling</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🛒 澳洲Coles：SAP驱动4年省10亿美元零售革命</div>
+      <div class="desc">S/4HANA + Ariba + SuccessFactors全套上线，"Smarter Selling"战略核心...</div>
+      <div class="tags">
+        <span class="tag">#零售</span>
+        <span class="tag">#Ariba</span>
+        <span class="tag">#SuccessFactors</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 4.1w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片5: Nitto Denko -->
+  <div class="card" onclick="openModal('modal5')">
+    <div class="cover cover-gradient-6">
+      <div class="cover-content">
+        <div class="big-emoji">🧪</div>
+        <div class="cover-title">Nitto Denko 日东电工</div>
+        <div class="cover-sub">45年老旧系统退役 · Reborn Project</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🧪 日本Nitto Denko：45年老旧系统S/4HANA重生</div>
+      <div class="desc">"Reborn Project"全面替换45年主机系统，80%海外收入全球标准化...</div>
+      <div class="tags">
+        <span class="tag">#S/4HANA</span>
+        <span class="tag">#化工</span>
+        <span class="tag">#日本</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 1.5w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片6: Murphy Oil -->
+  <div class="card" onclick="openModal('modal6')">
+    <div class="cover cover-gradient-4">
+      <div class="cover-content">
+        <div class="big-emoji">🛢️</div>
+        <div class="cover-title">Murphy Oil 石油</div>
+        <div class="cover-sub">25周全球部署 · 行业模板加速</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🛢️ 25周！Murphy Oil全球SAP极速部署</div>
+      <div class="desc">从零到全球资产SAP上线仅25周，Accenture Upstream Direct模板预构建预测试...</div>
+      <div class="tags">
+        <span class="tag">#石油天然气</span>
+        <span class="tag">#快速部署</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 9.8k</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片7: Britannia -->
+  <div class="card" onclick="openModal('modal7')">
+    <div class="cover cover-gradient-7">
+      <div class="cover-content">
+        <div class="big-emoji">🍪</div>
+        <div class="cover-title">Britannia 食品</div>
+        <div class="cover-sub">80+工厂 · 50+仓库数字化</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🍪 印度Britannia：80+工厂50+仓库全面数字化</div>
+      <div class="desc">S/4HANA + Ariba打通供应链，覆盖80国业务，采购流程全面数字化...</div>
+      <div class="tags">
+        <span class="tag">#食品</span>
+        <span class="tag">#S/4HANA</span>
+        <span class="tag">#Ariba</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 1.2w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片8: TenneT -->
+  <div class="card" onclick="openModal('modal8')">
+    <div class="cover cover-gradient-8">
+      <div class="cover-content">
+        <div class="big-emoji">🔌</div>
+        <div class="cover-title">TenneT 电力</div>
+        <div class="cover-sub">荷兰+德国业务整合 · 能源转型</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🔌 欧洲TenneT：S/4HANA跨国电力运营整合</div>
+      <div class="desc">荷德两国财务、HR、仓储、采购、资产管理全面标准化，助力能源转型...</div>
+      <div class="tags">
+        <span class="tag">#电力</span>
+        <span class="tag">#S/4HANA</span>
+        <span class="tag">#跨国整合</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 8.5k</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片9: 2025获奖 -->
+  <div class="card" onclick="openModal('modal9')">
+    <div class="cover cover-gradient-9">
+      <div class="cover-content">
+        <div class="big-emoji">🏆</div>
+        <div class="cover-title">2025 SAP获奖合集</div>
+        <div class="cover-sub">5项大奖 · 行业标杆认证</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">🏆 2025埃森哲SAP五项大奖：GenAI+Cloud全面领跑</div>
+      <div class="desc">Transformation Titan、Cloud ERP Champion、RISE Sales Success、AI Innovation...</div>
+      <div class="tags">
+        <span class="tag">#SAP获奖</span>
+        <span class="tag">#GenAI</span>
+        <span class="tag">#2025</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 5.6w</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片10: Santen + Pierre Fabre -->
+  <div class="card" onclick="openModal('modal10')">
+    <div class="cover cover-gradient-1" style="height: 175px; background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%);">
+      <div class="cover-content">
+        <div class="big-emoji">💊</div>
+        <div class="cover-title">医药健康双案例</div>
+        <div class="cover-sub">Santen · Pierre Fabre</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="title">💊 制药双星：Santen全球20国 + Pierre Fabre 3000人</div>
+      <div class="desc">日本眼科制药全球推广 vs 法国健康美容全链路数字化，两种路径同样精彩...</div>
+      <div class="tags">
+        <span class="tag">#制药</span>
+        <span class="tag">#S/4HANA</span>
+        <span class="tag">#myConcerto</span>
+      </div>
+      <div class="footer">
+        <div class="author">
+          <div class="avatar">A</div>
+          <span class="author-name">数字化观察站</span>
+        </div>
+        <div class="likes">❤️ 1.3w</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ 详情弹窗 ============ -->
+
+<!-- Modal 1: 埃森哲自身 -->
+<div class="modal-overlay" id="modal1">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日 · 已编辑</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal1')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🚀 自己先用！埃森哲SAP S/4HANA财务转型实录</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>埃森哲在全球50个国家、200+城市运营，拥有1500份租赁合同，总值30亿美元。老旧的本地部署SAP系统已无法支撑全球业务的高速增长。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 从SAP ECC 6.0迁移到 <strong>SAP S/4HANA</strong>（棕地转换）</p>
+        <p>📌 迁移至 <strong>Microsoft Azure</strong> 云端，成为首批在Azure上大规模运行S/4HANA的企业</p>
+        <p>📌 进一步迁移到 <strong>RISE with SAP</strong>，采用"保持最新"策略</p>
+        <p>📌 实施 <strong>SAP RE-FX</strong> 灵活房地产管理，统一租赁数据</p>
+        <p>📌 部署 <strong>SAP BTP + Business AI</strong>，开发智能财务顾问(IFA)</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📊 关键成果</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="num">21%</div><div class="label">定制代码移除</div></div>
+          <div class="stat-item"><div class="num">5→3天</div><div class="label">全球结账缩短</div></div>
+          <div class="stat-item"><div class="num">2x</div><div class="label">自动对账率翻倍</div></div>
+          <div class="stat-item"><div class="num">77%</div><div class="label">数据处理提速</div></div>
+          <div class="stat-item"><div class="num">50%</div><div class="label">资源分配提速</div></div>
+        </div>
+        <p>💡 IFA智能财务顾问能在检测到财务数据差异时，通过Microsoft Teams自动通知管控人员，并用生成式AI自动生成财务报表摘要。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>埃森哲把自己的转型经验产品化，联合SAP推出 <strong>SOAR with Accenture for Large Enterprises</strong>，帮助其他大型企业加速S/4HANA迁移。这是典型的"自己先用好，再对外输出"。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#埃森哲</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#S4HANA</span>
+        <span class="hashtag">#RISEwithSAP</span>
+        <span class="hashtag">#财务数字化转型</span>
+        <span class="hashtag">#AI赋能</span>
+        <span class="hashtag">#企业上云</span>
+        <span class="hashtag">#ERP升级</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 3.2w</div>
+      <div class="action"><span class="icon">💬</span> 1.2k</div>
+      <div class="action"><span class="icon">⭐</span> 8.5k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: EDF -->
+<div class="modal-overlay" id="modal2">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal2')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>⚡ 法国EDF电力：15亿文档迁移SAP Central Finance</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>EDF是全球低碳能源领导者，覆盖电力行业全产业链。其企业财务IT平台建于2000年代初，已严重老化，无法支撑业务转型需求。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 实施 <strong>SAP S/4HANA Central Finance</strong>，统一5个SAP源系统</p>
+        <p>📌 采用 <strong>SAP Business Process Consolidation</strong> 实现财务合并</p>
+        <p>📌 退役老旧遗留系统，建立实时财务能力</p>
+        <p>📌 从源系统初始过账到法定合并，全链路实时化</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📊 关键成果</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="num">5个</div><div class="label">SAP源系统整合</div></div>
+          <div class="stat-item"><div class="num">15亿</div><div class="label">文档初始加载</div></div>
+          <div class="stat-item"><div class="num">实时</div><div class="label">财务合并能力</div></div>
+        </div>
+        <p>💡 这是迄今最大规模的Central Finance实施之一。关账流程优化，审计追踪完善，财务数据的一致性和可用性大幅提升。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>对于拥有多个ERP实例的大型集团，Central Finance是"先统一财务、再逐步迁移"的低风险路径。不必一步到位替换所有ERP，先实现财务数据透明。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#EDF</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#CentralFinance</span>
+        <span class="hashtag">#能源行业</span>
+        <span class="hashtag">#财务转型</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 1.8w</div>
+      <div class="action"><span class="icon">💬</span> 652</div>
+      <div class="action"><span class="icon">⭐</span> 4.2k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Lion -->
+<div class="modal-overlay" id="modal3">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal3')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🍺 澳新Lion饮料：SAP+AWS打造数字原生企业</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>Lion是澳新领先饮料公司，面对快速变化的消费趋势，需要提升响应速度和运营效率，同时致力于成为澳大利亚首个大规模碳中和啤酒商。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 部署 <strong>SAP S/4HANA</strong> 作为新企业系统</p>
+        <p>📌 迁移至 <strong>AWS云平台</strong>，400+工作负载从115台服务器迁移</p>
+        <p>📌 实施 <strong>SAP IBP</strong> 供应链规划（获2020 SAP Best Run Award）</p>
+        <p>📌 上线 <strong>SAP C/4HANA</strong> B2B电商门户</p>
+        <p>📌 自动化应付、总账、收款流程</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📊 关键成果</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="num">113台</div><div class="label">服务器关停</div></div>
+          <div class="stat-item"><div class="num">5→2天</div><div class="label">关账缩短</div></div>
+          <div class="stat-item"><div class="num">7天→24h</div><div class="label">客户设置提速</div></div>
+          <div class="stat-item"><div class="num">2/3</div><div class="label">订单自助下单</div></div>
+          <div class="stat-item"><div class="num">50%↓</div><div class="label">呼叫中心量下降</div></div>
+        </div>
+        <p>💡 公有云迁移减少碳排放，助力Lion成为澳大利亚首个大规模碳中和啤酒商。疫情期间凭借数字化能力获SSON商业韧性影响奖。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>消费品企业的数字化不只是ERP升级，而是"ERP+供应链+B2B电商"的全链路重构。Lion的案例证明，SAP+AWS的组合在快消行业极具参考价值。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#Lion</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#S4HANA</span>
+        <span class="hashtag">#AWS</span>
+        <span class="hashtag">#消费品</span>
+        <span class="hashtag">#供应链</span>
+        <span class="hashtag">#碳中和</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 2.5w</div>
+      <div class="action"><span class="icon">💬</span> 890</div>
+      <div class="action"><span class="icon">⭐</span> 6.1k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4: Coles -->
+<div class="modal-overlay" id="modal4">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal4')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🛒 澳洲Coles：SAP驱动4年省10亿美元零售革命</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>Coles是澳大利亚零售巨头，CEO Steven Cain提出"Smarter Selling"战略，通过技术驱动实现长期可持续发展和敏捷响应。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 埃森哲赢得4年转型大单，主导 <strong>SAP S/4HANA</strong> 部署</p>
+        <p>📌 实施 <strong>SAP Ariba</strong> 采购管理</p>
+        <p>📌 部署 <strong>SAP SuccessFactors</strong> 人力资源</p>
+        <p>📌 联合Witron和Ocado现代化供应链</p>
+        <p>📌 采用 <strong>Microsoft Azure</strong> 作为云平台</p>
+        <p>📌 设立联合创新基金，探索零售新技术应用</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📊 关键成果</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="num">10亿$</div><div class="label">4年累计成本节省</div></div>
+          <div class="stat-item"><div class="num">4年</div><div class="label">转型周期</div></div>
+        </div>
+        <p>💡 Coles CIO Roger Sniezek评价："埃森哲是SAP解决方案大型企业实施的公认领导者。"联合创新基金确保数字化能力与长期战略同步。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>零售业的SAP转型不是简单的IT项目，而是CEO级别的战略工程。"SAP+Azure+自动化"的组合拳，加上创新基金机制，是大型零售商的参考模板。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#Coles</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#零售转型</span>
+        <span class="hashtag">#SmarterSelling</span>
+        <span class="hashtag">#Ariba</span>
+        <span class="hashtag">#SuccessFactors</span>
+        <span class="hashtag">#Azure</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 4.1w</div>
+      <div class="action"><span class="icon">💬</span> 1.5k</div>
+      <div class="action"><span class="icon">⭐</span> 9.8k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 5: Nitto Denko -->
+<div class="modal-overlay" id="modal5">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal5')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🧪 日本Nitto Denko：45年老旧系统S/4HANA重生</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>Nitto Denko（日东电工）成立于1918年，是全球领先的高性能材料制造商，产品覆盖电子、汽车、住房、基础设施、医疗等领域，80%以上收入来自海外。但其核心IT系统已使用45年，无法支撑全球扩张和数字化转型。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 启动 <strong>"Reborn Project"</strong>，退役45年老旧主机系统</p>
+        <p>📌 以 <strong>SAP S/4HANA</strong> 为全球标准ERP</p>
+        <p>📌 保留各业务单元独立的生产管理系统，其余流程统一上SAP</p>
+        <p>📌 CIO、CFO及跨部门团队（IT、采购、会计）全程参与</p>
+        <p>📌 计划向全球Nitto集团子公司推广</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>"除非我们现在花时间退役复杂臃肿的遗留IT系统，从根本上重组工作方式，否则永远不会拥有推进数字化转型所需的标准化基础设施。" —— Yasuhito Ohwaki, CIO</p>
+        <p>对于有着几十年历史的老牌制造企业，Nitto的"Reborn"思路值得借鉴：不是修修补补，而是推倒重来，以SAP S/4HANA为数字核心建立全新架构。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#NittoDenko</span>
+        <span class="hashtag">#日东电工</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#S4HANA</span>
+        <span class="hashtag">#制造业</span>
+        <span class="hashtag">#数字化转型</span>
+        <span class="hashtag">#日本企业</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 1.5w</div>
+      <div class="action"><span class="icon">💬</span> 520</div>
+      <div class="action"><span class="icon">⭐</span> 3.8k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 6: Murphy Oil -->
+<div class="modal-overlay" id="modal6">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal6')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🛢️ 25周！Murphy Oil全球SAP极速部署</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>Murphy Oil是全球石油天然气勘探开发公司，决定利用低油价周期的窗口期，加速业务洞察数字化转型。从"零SAP"到全球资产覆盖，目标只有一个：快。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 使用 <strong>Accenture Upstream Direct</strong> 预构建模板</p>
+        <p>📌 部署 <strong>SAP核心功能 on HANA</strong></p>
+        <p>📌 同时上线 <strong>SAP Ariba</strong>（采购）和 <strong>SAP SuccessFactors</strong>（HR）</p>
+        <p>📌 配套高级分析、移动设备、实时运营仪表盘</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📊 关键成果</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="num">25周</div><div class="label">全球资产上线</div></div>
+          <div class="stat-item"><div class="num">&lt;6个月</div><div class="label">开始产生价值</div></div>
+        </div>
+        <p>💡 预构建+预测试的模板方法大幅缩短了实施周期和成本。对于需要快速数字化转型的资源型企业，行业模板是"降本提速"的关键。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>不要从零开始造轮子。埃森哲的行业模板（Upstream Direct）将多年最佳实践打包，让企业在不到半年内获得SAP全部核心能力。对于石油天然气等周期性行业，"窗口期快速部署"是核心策略。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#MurphyOil</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#石油天然气</span>
+        <span class="hashtag">#快速部署</span>
+        <span class="hashtag">#行业模板</span>
+        <span class="hashtag">#HANA</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 9.8k</div>
+      <div class="action"><span class="icon">💬</span> 340</div>
+      <div class="action"><span class="icon">⭐</span> 2.5k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 7: Britannia -->
+<div class="modal-overlay" id="modal7">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal7')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🍪 印度Britannia：80+工厂50+仓库全面数字化</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>Britannia Industries是印度最大的烘焙食品公司，业务覆盖80+国家。面对市场变化，需要数字化核心业务流程以提升响应速度。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 部署 <strong>SAP S/4HANA</strong> 作为数字化骨干</p>
+        <p>📌 数字化 <strong>80+制造工厂</strong> 和 <strong>50+仓库</strong></p>
+        <p>📌 实施 <strong>SAP Ariba</strong> 供应链管理，加速供应商数字化入驻</p>
+        <p>📌 自动化和分析能力嵌入制造、财务、销售、供应链</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📊 关键成果</div>
+        <div class="stat-row">
+          <div class="stat-item"><div class="num">80+</div><div class="label">工厂数字化</div></div>
+          <div class="stat-item"><div class="num">50+</div><div class="label">仓库数字化</div></div>
+          <div class="stat-item"><div class="num">80国</div><div class="label">业务覆盖</div></div>
+        </div>
+        <p>💡 数据可见性和可及性大幅提升，库存优化、产品可用性和劳动力生产力均显著改善。CFO表示"数字化转型将在速度和规模上驱动业务增长"。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>食品制造企业的SAP转型核心在于"制造+供应链"双轮驱动。80+工厂的全面数字化证明了SAP S/4HANA在大规模制造业场景下的可扩展性。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#Britannia</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#S4HANA</span>
+        <span class="hashtag">#Ariba</span>
+        <span class="hashtag">#食品制造</span>
+        <span class="hashtag">#供应链</span>
+        <span class="hashtag">#印度企业</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 1.2w</div>
+      <div class="action"><span class="icon">💬</span> 420</div>
+      <div class="action"><span class="icon">⭐</span> 3.1k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 8: TenneT -->
+<div class="modal-overlay" id="modal8">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal8')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🔌 欧洲TenneT：S/4HANA跨国电力运营整合</h2>
+
+      <div class="section">
+        <div class="section-title">📍 背景</div>
+        <p>TenneT是欧洲领先的电力传输系统运营商，在荷兰和德国运营电网。业务涵盖电力传输、系统服务和能源市场交易，需要统一两国业务流程。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🔧 做了什么</div>
+        <p>📌 以 <strong>SAP S/4HANA</strong> 整合荷兰和德国业务</p>
+        <p>📌 覆盖 <strong>财务、HR、仓储物流、采购、维护、资产管理</strong> 全流程</p>
+        <p>📌 使用 <strong>Accenture myConcerto</strong> 平台标准化和加速迁移</p>
+        <p>📌 提供变更管理服务，确保员工在两国都能充分利用新系统</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 启示</div>
+        <p>"TenneT不仅要实现能源转型，更要推动能源转型。"跨国公用事业公司的SAP转型需要兼顾两国法规差异和业务标准化。埃森哲的blueprint+roadmap方法在复杂跨国项目中尤为关键。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#TenneT</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#S4HANA</span>
+        <span class="hashtag">#电力</span>
+        <span class="hashtag">#能源转型</span>
+        <span class="hashtag">#跨国整合</span>
+        <span class="hashtag">#myConcerto</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 8.5k</div>
+      <div class="action"><span class="icon">💬</span> 280</div>
+      <div class="action"><span class="icon">⭐</span> 2.2k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 9: 2025获奖 -->
+<div class="modal-overlay" id="modal9">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal9')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>🏆 2025埃森哲SAP五项大奖：GenAI+Cloud全面领跑</h2>
+
+      <div class="section">
+        <div class="section-title">🇬🇧 SAP UKI Customer Success Awards 2025</div>
+        <p>🥇 <strong>Transformation Titan Award</strong> — Accenture LLP<br>
+        年处理92万张发票，使用SAP BTP Gen AI驱动应用简化发票流程，减少人工录入，提升计费准确性。商业服务团队从手动操作转向客户交付。</p>
+        <p>🥇 <strong>Cloud ERP Champion Award</strong> — Accenture<br>
+        多年 initiative 将SAP数字化、数据驱动、自动化的FX风险管理方案嵌入对冲策略。实施BSE Fiori应用、现金流对冲会计、GenAI预警、SAC和贸易管理。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🌍 SAP Pinnacle Awards 2025</div>
+        <p>🥇 <strong>RISE with SAP | Sales Success</strong><br>
+        在财务、HCM、采购、供应链等关键领域推动客户上云转型。（决赛选手：Deloitte, PwC）</p>
+        <p>🥇 <strong>Sustainability</strong><br>
+        将可持续性融入服务，推动SAP可持续发展方案落地。（决赛选手：Deloitte, msg global）</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">🌏 SAP Southeast Asia Partner Summit 2025</div>
+        <p>🥇 <strong>Outstanding AI Innovation Partner</strong></p>
+        <p>🥇 <strong>Outstanding GSSP in Cloud Revenue</strong></p>
+        <p>🥇 <strong>Outstanding GSSP in RISE and GROW</strong></p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 总结</div>
+        <p>2025年埃森哲在SAP生态中横扫5项以上大奖，覆盖 <strong>GenAI、Cloud ERP、RISE、可持续发展、AI创新</strong> 五大方向。这是SAP对埃森哲在"AI+Cloud"时代全面领跑能力的官方认证。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#SAPAwards</span>
+        <span class="hashtag">#埃森哲</span>
+        <span class="hashtag">#GenAI</span>
+        <span class="hashtag">#RISEwithSAP</span>
+        <span class="hashtag">#CloudERP</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#2025</span>
+        <span class="hashtag">#数字化转型</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 5.6w</div>
+      <div class="action"><span class="icon">💬</span> 2.1k</div>
+      <div class="action"><span class="icon">⭐</span> 1.2w</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 10: Santen + Pierre Fabre -->
+<div class="modal-overlay" id="modal10">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="author-info">
+        <div class="avatar-lg">A</div>
+        <div class="author-detail">
+          <div class="name">数字化观察站</div>
+          <div class="meta">7月14日</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeModal('modal10')">×</button>
+    </div>
+    <div class="modal-body">
+      <h2>💊 制药双星：Santen全球20国 + Pierre Fabre 3000人</h2>
+
+      <div class="section">
+        <div class="section-title">🔬 案例1：Santen Pharmaceutical（日本眼科制药）</div>
+        <p>Santen是日本总部眼科专科制药公司，业务覆盖20+国家和地区。埃森哲帮助其构建全球智能企业平台：</p>
+        <p>📌 迁移供应链、财务会计等核心流程至 <strong>SAP S/4HANA</strong></p>
+        <p>📌 使用 <strong>Accenture myConcerto</strong> 开发全球通用系统模板</p>
+        <p>📌 从东南亚开始实施，逐步推广至全球</p>
+        <p>📌 埃森调集日、美、印、中四国团队协同交付</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💄 案例2：Pierre Fabre（法国健康美容）</div>
+        <p>Pierre Fabre是法国第二大皮肤医学化妆品实验室，拥有雅漾、康如等知名品牌。这是公司史上最具战略性的转型之一：</p>
+        <p>📌 以 <strong>SAP S/4HANA + SAP Ariba</strong> 替换多个分散IT系统</p>
+        <p>📌 覆盖财务、会计、采购、订单管理、制造全链路</p>
+        <p>📌 部署至法国所有站点（含工厂），<strong>3000+员工</strong>使用</p>
+        <p>📌 使用 <strong>Accenture myConcerto</strong> 加速设计和构建</p>
+        <p>📌 提升销售活动追踪和客户服务质量</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">💡 对比启示</div>
+        <p>两家制药企业走了不同的路径：Santen选择"东南亚先行→全球推广"的渐进式，Pierre Fabre选择"法国全站点一次性部署"的集中式。但两者都使用了 <strong>Accenture myConcerto</strong> 平台加速实施——这是埃森哲SAP交付的核心加速器。</p>
+      </div>
+
+      <div class="hashtags">
+        <span class="hashtag">#Santen</span>
+        <span class="hashtag">#PierreFabre</span>
+        <span class="hashtag">#SAP</span>
+        <span class="hashtag">#S4HANA</span>
+        <span class="hashtag">#制药</span>
+        <span class="hashtag">#myConcerto</span>
+        <span class="hashtag">#全球推广</span>
+        <span class="hashtag">#埃森哲</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="action"><span class="icon">❤️</span> 1.3w</div>
+      <div class="action"><span class="icon">💬</span> 450</div>
+      <div class="action"><span class="icon">⭐</span> 3.5k</div>
+      <div class="action"><span class="icon">📤</span> 分享</div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部导航 -->
+<div class="bottom-nav">
+  <div class="nav-item active"><div class="icon">🏠</div>首页</div>
+  <div class="nav-item"><div class="icon">📱</div>购物</div>
+  <div class="nav-item"><div class="icon">➕</div>发布</div>
+  <div class="nav-item"><div class="icon">💬</div>消息</div>
+  <div class="nav-item"><div class="icon">👤</div>我</div>
+</div>
+
+<script>
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
